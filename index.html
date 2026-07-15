@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Pembelajaran Permutasi - Fase F</title>
+    
+    <!-- Preload Splash Screen Background for faster rendering -->
+    <link rel="preload" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEifd99P-a291JReoE9goam0beQDUKqD1cZe2ry2kPk0P4YozmlFLpkSxQIJZNMP3i3uBjYox8Ru7p6IBYso0DLNxrgJVEGUijmFPkUcRDjuq8ZpD5koiIk7VRjsbBMyrvS2q0ZRQ6Aey9NM1OLk-894w-V63TisT71tr7pLW-cBwKxyD5I3EaPCjApMvO8/s1376/48732.png" as="image">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- MathJax for Math Formulas -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-blue': '#1e3a8a', // Dark Blue
+                        'brand-yellow': '#fbbf24', // Yellow
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f3f4f6;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .media-container {
+            width: 100%;
+            max-width: 1280px;
+            aspect-ratio: 16 / 9;
+            background-color: white;
+            position: relative;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 4px solid #1e3a8a;
+            border-radius: 8px;
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom Scrollbar */
+        .scrollable-content::-webkit-scrollbar {
+            width: 8px;
+        }
+        .scrollable-content::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        .scrollable-content::-webkit-scrollbar-thumb {
+            background: #fbbf24; 
+            border-radius: 4px;
+        }
+        .scrollable-content::-webkit-scrollbar-thumb:hover {
+            background: #d97706; 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="media-container">
+        
+        <!-- WARNING MODAL (Kustom Pengganti alert/confirm) -->
+        <div id="warning-modal" class="hidden absolute inset-0 bg-black/60 z-[150] flex items-center justify-center p-4">
+            <div class="bg-white rounded-xl border-2 border-brand-blue p-6 max-w-sm w-full shadow-2xl text-center">
+                <i class="fas fa-exclamation-triangle text-brand-yellow text-4xl mb-4"></i>
+                <h3 class="text-xl font-bold text-brand-blue mb-2">Soal Belum Lengkap</h3>
+                <p id="warning-modal-text" class="text-gray-600 mb-6"></p>
+                <div class="flex gap-4 justify-center">
+                    <button onclick="closeWarningModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-lg font-bold hover:bg-gray-300">Kembali</button>
+                    <button onclick="confirmSubmission()" class="px-4 py-2 bg-brand-yellow text-brand-blue rounded-lg font-bold hover:bg-yellow-400">Kirim Saja</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SPLASH SCREEN -->
+        <div id="splash-screen" class="absolute inset-0 bg-brand-blue/80 bg-blend-multiply bg-cover bg-center bg-no-repeat z-[100] flex flex-col items-center justify-center transition-opacity duration-500" style="background-image: url('https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEifd99P-a291JReoE9goam0beQDUKqD1cZe2ry2kPk0P4YozmlFLpkSxQIJZNMP3i3uBjYox8Ru7p6IBYso0DLNxrgJVEGUijmFPkUcRDjuq8ZpD5koiIk7VRjsbBMyrvS2q0ZRQ6Aey9NM1OLk-894w-V63TisT71tr7pLW-cBwKxyD5I3EaPCjApMvO8/s1376/48732.png');">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiK6T5fffHhnI_L7euqGnnsVq0Ag6Bmo5npiugAI6YjSaUq-6V5hAatLq-IXF_E5FnqgN2JHWk4tv5DhunavcJ-YyUtptI8dBeF6OK3A3wlvbarfIU_4HT3oKDKm4MrJYZMhvCHDapsMbaah2zC-HJZhTsLgNnSGleY5YXIqwcJAZX-f4usD5lHKgDU9RA/s250/49584.png" alt="Logo Utama" class="w-40 h-40 object-contain mb-6 animate-bounce drop-shadow-2xl">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-2 text-center drop-shadow-md">Media Pembelajaran Interaktif</h1>
+            <h2 class="text-2xl md:text-3xl font-bold text-brand-yellow mb-6 text-center drop-shadow-md">Materi Permutasi (Fase F)</h2>
+            
+            <!-- Form Input Identitas -->
+            <div class="mb-6 flex flex-col gap-3 w-full max-w-sm px-4 z-10">
+                <input type="text" id="student-name" placeholder="Masukkan Nama Anda" class="w-full px-4 py-2 rounded-full border-2 border-brand-yellow focus:outline-none focus:ring-2 focus:ring-yellow-300 text-brand-blue font-semibold shadow-md text-center">
+                <input type="text" id="student-class" placeholder="Masukkan Kelas Anda" class="w-full px-4 py-2 rounded-full border-2 border-brand-yellow focus:outline-none focus:ring-2 focus:ring-yellow-300 text-brand-blue font-semibold shadow-md text-center">
+                <p id="login-error" class="text-red-200 text-sm font-bold hidden drop-shadow-md text-center bg-red-900/60 py-1 rounded-full">Silakan isi Nama dan Kelas terlebih dahulu!</p>
+            </div>
+
+            <button onclick="startApp()" class="bg-brand-yellow text-brand-blue text-base font-bold py-2 px-6 rounded-full shadow-[0_4px_14px_0_rgba(251,191,36,0.39)] hover:bg-yellow-400 hover:shadow-[0_6px_20px_rgba(251,191,36,0.23)] hover:-translate-y-1 transition-all duration-300 flex items-center gap-2 z-10">
+                <i class="fas fa-play"></i> Mulai Belajar
+            </button>
+        </div>
+
+        <!-- HEADER -->
+        <header class="bg-brand-blue text-white flex justify-between items-center p-4 relative z-20 shadow-md h-[10%]">
+            <!-- Kiri: Logo -->
+            <div class="flex items-center space-x-3 text-xl font-bold">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEiK6T5fffHhnI_L7euqGnnsVq0Ag6Bmo5npiugAI6YjSaUq-6V5hAatLq-IXF_E5FnqgN2JHWk4tv5DhunavcJ-YyUtptI8dBeF6OK3A3wlvbarfIU_4HT3oKDKm4MrJYZMhvCHDapsMbaah2zC-HJZhTsLgNnSGleY5YXIqwcJAZX-f4usD5lHKgDU9RA/s250/49584.png" alt="Logo MathFaseF" class="h-10 w-auto drop-shadow-md">
+                <span>MathFaseF <span class="text-brand-yellow font-light hidden sm:inline">| Permutasi</span></span>
+            </div>
+
+            <!-- Kanan: Info Siswa & Profil Siluet -->
+            <div class="flex items-center gap-3">
+                
+                <!-- Info Siswa (Muncul setelah input di splash screen) -->
+                <div id="student-info-display" class="hidden flex-col items-end justify-center text-right mr-1">
+                    <span id="display-name" class="font-bold text-sm text-brand-yellow truncate max-w-[120px] md:max-w-[200px] leading-tight"></span>
+                    <span id="display-class" class="text-xs text-gray-200 truncate max-w-[120px] md:max-w-[200px]"></span>
+                </div>
+
+                <!-- Profil Pengembang -->
+                <div class="relative">
+                    <button onclick="toggleProfile()" class="focus:outline-none flex items-center justify-center h-10 w-10 rounded-full border-2 border-brand-yellow hover:bg-brand-yellow hover:text-brand-blue transition cursor-pointer shadow-md">
+                        <i class="fas fa-user text-xl"></i>
+                    </button>
+
+                    <!-- Profile Modal -->
+                    <div id="profile-modal" class="hidden absolute top-12 right-0 bg-white text-brand-blue rounded-lg shadow-xl border-2 border-brand-yellow w-64 p-4 transform transition-all z-50">
+                        <div class="flex flex-col items-center">
+                            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjlOMctj286sIZWWh58vI1lrqh5TnXsA6eqNkSWYcl6SIzGx3BVSMmXuh3xcyo4G7Ta8PpGqoGnozUeCWBzXqtUu1y3xhyFFKp96RXH4yTFj5y6MP-M2TN_QS_RfrA8qAnE7FEMKXvFDww6rCbsYWQ_zMtpxLb55lZlU7j9ft8YMqNRk0ev4zfcldKHVB0/s320/profil.png" alt="Foto Profil" class="h-20 w-20 rounded-full object-cover mb-3 border-2 border-brand-yellow shadow-sm">
+                            <h3 class="font-bold text-lg text-center leading-tight">Muhammad Amin Nasir, M.Pd</h3>
+                            <p class="text-sm text-gray-600 text-center mb-1 mt-1">Guru Matematika Fase F</p>
+                            <div class="bg-brand-yellow text-brand-blue px-3 py-2 rounded-lg text-xs font-bold mt-2 shadow-sm text-center w-full">
+                                <i class="fas fa-school block mb-1 text-lg"></i> 
+                                SMA Muhammadiyah 10 GKB Gresik
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- NAVIGATION TABS -->
+        <nav class="bg-brand-yellow flex overflow-x-auto h-[8%] shadow-sm z-10 border-b-2 border-brand-blue custom-scrollbar">
+            <button class="tab-btn flex-1 py-2 px-4 text-brand-blue font-bold border-r border-brand-blue/20 hover:bg-white hover:text-brand-blue transition whitespace-nowrap active-tab bg-white" onclick="openTab(event, 'tab1')">
+                <i class="fas fa-bullseye mr-1"></i> 1. Tujuan
+            </button>
+            <button class="tab-btn flex-1 py-2 px-4 text-brand-blue font-bold border-r border-brand-blue/20 hover:bg-white transition whitespace-nowrap" onclick="openTab(event, 'tab2')">
+                <i class="fas fa-book mr-1"></i> 2. Materi
+            </button>
+            <button class="tab-btn flex-1 py-2 px-4 text-brand-blue font-bold border-r border-brand-blue/20 hover:bg-white transition whitespace-nowrap" onclick="openTab(event, 'tab3')">
+                <i class="fas fa-users mr-1"></i> 3. P. Sebagian
+            </button>
+            <button class="tab-btn flex-1 py-2 px-4 text-brand-blue font-bold border-r border-brand-blue/20 hover:bg-white transition whitespace-nowrap" onclick="openTab(event, 'tab4')">
+                <i class="fas fa-layer-group mr-1"></i> 4. P. Semua
+            </button>
+            <button class="tab-btn flex-1 py-2 px-4 text-brand-blue font-bold border-r border-brand-blue/20 hover:bg-white transition whitespace-nowrap" onclick="openTab(event, 'tab5')">
+                <i class="fas fa-clone mr-1"></i> 5. P. Unsur Sama
+            </button>
+            <button class="tab-btn flex-1 py-2 px-4 text-brand-blue font-bold border-r border-brand-blue/20 hover:bg-white transition whitespace-nowrap" onclick="openTab(event, 'tab6')">
+                <i class="fas fa-sync mr-1"></i> 6. P. Siklis
+            </button>
+            <button class="tab-btn flex-1 py-2 px-4 text-brand-blue font-bold hover:bg-white transition whitespace-nowrap" onclick="openTab(event, 'tab7')">
+                <i class="fas fa-pencil-alt mr-1"></i> 7. Latihan
+            </button>
+        </nav>
+
+        <!-- CONTENT AREA -->
+        <main class="flex-1 overflow-y-auto scrollable-content p-6 bg-white relative h-[82%]">
+            
+            <!-- TAB 1: Tujuan dan Indikator -->
+            <div id="tab1" class="tab-content active py-4">
+                <div class="min-h-full flex flex-col justify-center">
+                    <div class="max-w-4xl mx-auto w-full">
+                        <h1 class="text-4xl font-extrabold text-brand-blue border-b-4 border-brand-yellow pb-2 mb-6"><i class="fas fa-bullseye text-brand-yellow"></i> Tujuan & Indikator Pembelajaran</h1>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div class="bg-gray-50 p-6 rounded-xl border-l-8 border-brand-blue shadow-md">
+                                <h2 class="text-2xl font-bold text-brand-blue mb-4">Tujuan Pembelajaran</h2>
+                                <p class="text-lg text-gray-700 leading-relaxed">
+                                    Peserta didik kelas XI (Fase F) diharapkan mampu menganalisis aturan pencacahan (permutasi) melalui masalah kontekstual dan dapat menyelesaikan masalah yang berkaitan dengan permutasi secara kreatif dan bernalar kritis.
+                                </p>
+                            </div>
+                            
+                            <div class="bg-gray-50 p-6 rounded-xl border-l-8 border-brand-yellow shadow-md">
+                                <h2 class="text-2xl font-bold text-brand-blue mb-4">Indikator Pencapaian</h2>
+                                <ul class="text-lg text-gray-700 space-y-3">
+                                    <li class="flex items-start"><i class="fas fa-check-circle text-brand-yellow mt-1 mr-2"></i> Memahami definisi dan notasi permutasi.</li>
+                                    <li class="flex items-start"><i class="fas fa-check-circle text-brand-yellow mt-1 mr-2"></i> Menentukan nilai permutasi dari sebagian unsur dan semua unsur.</li>
+                                    <li class="flex items-start"><i class="fas fa-check-circle text-brand-yellow mt-1 mr-2"></i> Menganalisis permutasi dengan beberapa unsur yang sama.</li>
+                                    <li class="flex items-start"><i class="fas fa-check-circle text-brand-yellow mt-1 mr-2"></i> Memecahkan masalah nyata yang berkaitan dengan permutasi siklis.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Materi Permutasi -->
+            <div id="tab2" class="tab-content py-4">
+                <h1 class="text-3xl font-extrabold text-brand-blue border-b-4 border-brand-yellow pb-2 mb-6">Materi Dasar Permutasi</h1>
+                
+                <div class="space-y-6">
+                    <!-- Definisi -->
+                    <div class="bg-blue-50 p-5 rounded-lg border border-blue-200">
+                        <h2 class="text-xl font-bold text-brand-blue mb-2">1. Definisi Permutasi</h2>
+                        <p>Permutasi adalah penyusunan kembali suatu kumpulan objek dalam urutan yang berbeda dari urutan yang semula. <strong>Urutan sangat diperhatikan</strong> (AB $\neq$ BA).</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Semua Unsur -->
+                        <div class="bg-white p-5 rounded-lg shadow-md border-t-4 border-brand-blue">
+                            <h2 class="text-lg font-bold text-brand-blue mb-2">2. Permutasi Semua Unsur</h2>
+                            <p class="text-sm mb-3">Menyusun $n$ unsur dari $n$ unsur yang tersedia.</p>
+                            <div class="bg-gray-100 p-3 rounded text-center text-xl font-semibold">
+                                \( P(n,n) = n! \)
+                            </div>
+                        </div>
+
+                        <!-- Sebagian Unsur -->
+                        <div class="bg-white p-5 rounded-lg shadow-md border-t-4 border-brand-yellow">
+                            <h2 class="text-lg font-bold text-brand-blue mb-2">3. Permutasi Sebagian Unsur</h2>
+                            <p class="text-sm mb-3">Menyusun $r$ unsur dari $n$ unsur yang tersedia ($r \leq n$).</p>
+                            <div class="bg-gray-100 p-3 rounded text-center text-xl font-semibold">
+                                \( P(n,r) = \frac{n!}{(n-r)!} \)
+                            </div>
+                        </div>
+
+                        <!-- Unsur Sama -->
+                        <div class="bg-white p-5 rounded-lg shadow-md border-t-4 border-brand-yellow">
+                            <h2 class="text-lg font-bold text-brand-blue mb-2">4. Permutasi Unsur yang Sama</h2>
+                            <p class="text-sm mb-3">Permutasi dari $n$ unsur yang memuat $k_1, k_2, \dots$ unsur yang sama.</p>
+                            <div class="bg-gray-100 p-3 rounded text-center text-xl font-semibold">
+                                \( P = \frac{n!}{k_1! \times k_2! \times \dots \times k_m!} \)
+                            </div>
+                        </div>
+
+                        <!-- Siklis -->
+                        <div class="bg-white p-5 rounded-lg shadow-md border-t-4 border-brand-blue">
+                            <h2 class="text-lg font-bold text-brand-blue mb-2">5. Permutasi Siklis</h2>
+                            <p class="text-sm mb-3">Menyusun $n$ unsur secara melingkar (siklis).</p>
+                            <div class="bg-gray-100 p-3 rounded text-center text-xl font-semibold">
+                                \( P_{siklis} = (n - 1)! \)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Contoh Sebagian Unsur -->
+            <div id="tab3" class="tab-content py-4">
+                <div class="flex flex-col md:flex-row gap-8 items-center min-h-full">
+                    
+                    <!-- CSS Art: Podium Pemilihan -->
+                    <div class="w-full md:w-1/2 p-4">
+                        <div class="w-full h-64 bg-blue-50 rounded-xl shadow-inner border-4 border-brand-yellow flex items-end justify-center pb-4 gap-2 md:gap-6 relative overflow-hidden">
+                            <div class="flex flex-col items-center">
+                                <i class="fas fa-user-tie text-3xl text-gray-700 mb-2"></i>
+                                <div class="w-16 md:w-20 h-20 bg-brand-yellow rounded-t-lg border-2 border-yellow-600 flex justify-center items-center font-bold shadow-lg">2</div>
+                                <span class="text-xs font-bold mt-1 text-brand-blue">Sekretaris</span>
+                            </div>
+                            <div class="flex flex-col items-center z-10">
+                                <i class="fas fa-crown text-4xl text-yellow-500 mb-2 drop-shadow-md"></i>
+                                <div class="w-20 md:w-24 h-28 bg-brand-blue rounded-t-lg border-2 border-blue-900 flex justify-center items-center text-white font-bold text-2xl shadow-lg">1</div>
+                                <span class="text-xs font-bold mt-1 text-brand-blue">Ketua</span>
+                            </div>
+                            <div class="flex flex-col items-center">
+                                <i class="fas fa-coins text-3xl text-yellow-600 mb-2"></i>
+                                <div class="w-16 md:w-20 h-16 bg-brand-yellow rounded-t-lg border-2 border-yellow-600 flex justify-center items-center font-bold shadow-lg">3</div>
+                                <span class="text-xs font-bold mt-1 text-brand-blue">Bendahara</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full md:w-1/2 flex flex-col justify-center">
+                        <h1 class="text-3xl font-extrabold text-brand-blue mb-4">Contoh Permutasi Sebagian Unsur</h1>
+                        <h2 class="text-xl font-bold bg-brand-yellow text-brand-blue inline-block py-1 px-3 rounded mb-3">Studi Kasus: Pemilihan Pengurus OSIS</h2>
+                        <p class="text-lg mb-4 text-gray-700">
+                            Dalam suatu organisasi SMA, terdapat <strong>10 orang</strong> kandidat pengurus. Akan dipilih 3 orang untuk menempati posisi <strong>Ketua, Sekretaris, dan Bendahara</strong>. Berapa banyak susunan pengurus yang mungkin terjadi?
+                        </p>
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                            <h3 class="font-bold text-brand-blue mb-2"><i class="fas fa-lightbulb text-brand-yellow"></i> Pembahasan:</h3>
+                            <p>Diketahui $n = 10$ and $r = 3$. Karena posisi berbeda (urutan penting), maka gunakan permutasi.</p>
+                            <div class="text-center mt-2 text-lg">
+                                \( P(10,3) = \frac{10!}{(10-3)!} = \frac{10!}{7!} = 10 \times 9 \times 8 = 720 \)
+                            </div>
+                            <p class="text-center mt-2 font-bold text-brand-blue">Terdapat 720 kemungkinan susunan.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: Contoh Semua Unsur -->
+            <div id="tab4" class="tab-content py-4">
+                <div class="flex flex-col md:flex-row gap-8 items-center flex-row-reverse min-h-full">
+                    
+                    <!-- CSS Art: Rak Buku -->
+                    <div class="w-full md:w-1/2 p-4">
+                        <div class="w-full h-64 bg-amber-50 rounded-xl shadow-inner border-4 border-brand-blue flex flex-col justify-end items-center relative overflow-hidden">
+                            <div class="absolute w-full h-4 bg-amber-800 bottom-8 shadow-md"></div> <!-- Meja/Rak -->
+                            <div class="flex gap-2 relative z-10 bottom-12 items-end">
+                                <div class="w-10 h-36 bg-red-600 rounded-sm shadow-md border-r-2 border-red-800 flex justify-center items-center -rotate-6 origin-bottom-left" style="writing-mode: vertical-rl;">
+                                    <span class="text-white font-bold tracking-widest uppercase">MTK</span>
+                                </div>
+                                <div class="w-10 h-32 bg-blue-600 rounded-sm shadow-md border-r-2 border-blue-800 flex justify-center items-center" style="writing-mode: vertical-rl;">
+                                    <span class="text-white font-bold tracking-widest uppercase">FIS</span>
+                                </div>
+                                <div class="w-10 h-28 bg-green-600 rounded-sm shadow-md border-r-2 border-green-800 flex justify-center items-center" style="writing-mode: vertical-rl;">
+                                    <span class="text-white font-bold tracking-widest uppercase">KIM</span>
+                                </div>
+                                <div class="w-10 h-36 bg-yellow-500 rounded-sm shadow-md border-r-2 border-yellow-700 flex justify-center items-center" style="writing-mode: vertical-rl;">
+                                    <span class="text-black font-bold tracking-widest uppercase">BIO</span>
+                                </div>
+                                <div class="w-10 h-32 bg-purple-600 rounded-sm shadow-md border-r-2 border-purple-800 flex justify-center items-center rotate-6 origin-bottom-right" style="writing-mode: vertical-rl;">
+                                    <span class="text-white font-bold tracking-widest uppercase">ING</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full md:w-1/2 flex flex-col justify-center">
+                        <h1 class="text-3xl font-extrabold text-brand-blue mb-4">Contoh Permutasi Semua Unsur</h1>
+                        <h2 class="text-xl font-bold bg-brand-yellow text-brand-blue inline-block py-1 px-3 rounded mb-3">Studi Kasus: Menata Buku di Rak</h2>
+                        <p class="text-lg mb-4 text-gray-700">
+                            Seorang siswa memiliki <strong>5 buku referensi berbeda</strong> (Matematika, Fisika, Kimia, Biologi, dan Bahasa Inggris). Ia ingin menyusun semua buku tersebut berjajar di atas meja belajarnya. Ada berapa banyak cara penyusunan?
+                        </p>
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                            <h3 class="font-bold text-brand-blue mb-2"><i class="fas fa-lightbulb text-brand-yellow"></i> Pembahasan:</h3>
+                            <p>Diketahui $n = 5$ (semua buku disusun). Gunakan rumus permutasi $n$ unsur.</p>
+                            <div class="text-center mt-2 text-lg">
+                                \( P(5,5) = 5! = 5 \times 4 \times 3 \times 2 \times 1 = 120 \)
+                            </div>
+                            <p class="text-center mt-2 font-bold text-brand-blue">Terdapat 120 cara menyusun buku.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 5: Contoh Unsur Sama -->
+            <div id="tab5" class="tab-content py-4">
+                <div class="flex flex-col md:flex-row gap-8 items-center min-h-full">
+                    
+                    <!-- CSS Art: Kartu Huruf Anagram -->
+                    <div class="w-full md:w-1/2 p-4">
+                        <div class="w-full h-64 bg-green-50 rounded-xl shadow-inner border-4 border-brand-yellow flex flex-col justify-center items-center p-6 gap-4">
+                            <i class="fas fa-font text-3xl text-green-700 opacity-50 mb-2"></i>
+                            <div class="flex flex-wrap justify-center gap-2">
+                                <div class="w-10 h-12 bg-white rounded shadow-md border-b-4 border-gray-300 flex justify-center items-center text-xl font-bold text-brand-blue">S</div>
+                                <div class="w-10 h-12 bg-white rounded shadow-md border-b-4 border-gray-300 flex justify-center items-center text-xl font-bold text-brand-blue">T</div>
+                                <div class="w-10 h-12 bg-white rounded shadow-md border-b-4 border-gray-300 flex justify-center items-center text-xl font-bold text-brand-blue">A</div>
+                                <div class="w-10 h-12 bg-white rounded shadow-md border-b-4 border-gray-300 flex justify-center items-center text-xl font-bold text-brand-blue">T</div>
+                                <div class="w-10 h-12 bg-white rounded shadow-md border-b-4 border-gray-300 flex justify-center items-center text-xl font-bold text-brand-blue">I</div>
+                                <div class="w-10 h-12 bg-white rounded shadow-md border-b-4 border-gray-300 flex justify-center items-center text-xl font-bold text-brand-blue">S</div>
+                                <div class="w-10 h-12 bg-white rounded shadow-md border-b-4 border-gray-300 flex justify-center items-center text-xl font-bold text-brand-blue">T</div>
+                                <div class="w-10 h-12 bg-white rounded shadow-md border-b-4 border-gray-300 flex justify-center items-center text-xl font-bold text-brand-blue">I</div>
+                                <div class="w-10 h-12 bg-white rounded shadow-md border-b-4 border-gray-300 flex justify-center items-center text-xl font-bold text-brand-blue">K</div>
+                                <div class="w-10 h-12 bg-white rounded shadow-md border-b-4 border-gray-300 flex justify-center items-center text-xl font-bold text-brand-blue">A</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full md:w-1/2 flex flex-col justify-center">
+                        <h1 class="text-3xl font-extrabold text-brand-blue mb-4">Contoh Permutasi Unsur Sama</h1>
+                        <h2 class="text-xl font-bold bg-brand-yellow text-brand-blue inline-block py-1 px-3 rounded mb-3">Studi Kasus: Sandi Anagram</h2>
+                        <p class="text-lg mb-4 text-gray-700">
+                            Sebuah klub detektif ingin membuat sandi acak dari huruf-huruf penyusun kata <strong>"STATISTIKA"</strong>. Berapa banyak kata baru yang dapat dibentuk (meskipun tidak memiliki makna)?
+                        </p>
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                            <h3 class="font-bold text-brand-blue mb-2"><i class="fas fa-lightbulb text-brand-yellow"></i> Pembahasan:</h3>
+                            <p>Total huruf ($n$) = 10. <br> Huruf sama: S=2, T=3, A=2, I=2, K=1.</p>
+                            <div class="text-center mt-2 text-lg">
+                                \( P = \frac{10!}{2! \times 3! \times 2! \times 2!} \)
+                                <br>
+                                \( P = \frac{3.628.800}{2 \times 6 \times 2 \times 2} = \frac{3.628.800}{48} = 75.600 \)
+                            </div>
+                            <p class="text-center mt-2 font-bold text-brand-blue">Terdapat 75.600 susunan kata.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: Contoh Siklis -->
+            <div id="tab6" class="tab-content py-4">
+                <div class="flex flex-col md:flex-row gap-8 items-center flex-row-reverse min-h-full">
+                    
+                    <!-- CSS Art: Meja Bundar Melingkar -->
+                    <div class="w-full md:w-1/2 p-4">
+                        <div class="w-full h-64 bg-slate-100 rounded-xl shadow-inner border-4 border-brand-blue flex items-center justify-center relative overflow-hidden">
+                            <div class="w-32 h-32 bg-amber-700 rounded-full border-4 border-amber-900 shadow-lg absolute flex items-center justify-center">
+                                <span class="text-amber-400 font-bold opacity-30 text-xl tracking-widest">MEJA</span>
+                            </div>
+                            
+                            <!-- 6 Kursi/Orang (Posisi Melingkar presisi dengan offset) -->
+                            <div class="absolute w-10 h-10 bg-brand-blue text-white rounded-full flex items-center justify-center font-bold shadow-md border-2 border-white" style="margin-top: -120px;">1</div>
+                            <div class="absolute w-10 h-10 bg-brand-yellow text-brand-blue rounded-full flex items-center justify-center font-bold shadow-md border-2 border-white" style="margin-top: -60px; margin-left: 104px;">2</div>
+                            <div class="absolute w-10 h-10 bg-brand-blue text-white rounded-full flex items-center justify-center font-bold shadow-md border-2 border-white" style="margin-top: 60px; margin-left: 104px;">3</div>
+                            <div class="absolute w-10 h-10 bg-brand-yellow text-brand-blue rounded-full flex items-center justify-center font-bold shadow-md border-2 border-white" style="margin-top: 120px;">4</div>
+                            <div class="absolute w-10 h-10 bg-brand-blue text-white rounded-full flex items-center justify-center font-bold shadow-md border-2 border-white" style="margin-top: 60px; margin-left: -104px;">5</div>
+                            <div class="absolute w-10 h-10 bg-brand-yellow text-brand-blue rounded-full flex items-center justify-center font-bold shadow-md border-2 border-white" style="margin-top: -60px; margin-left: -104px;">6</div>
+                        </div>
+                    </div>
+
+                    <div class="w-full md:w-1/2 flex flex-col justify-center">
+                        <h1 class="text-3xl font-extrabold text-brand-blue mb-4">Contoh Permutasi Siklis</h1>
+                        <h2 class="text-xl font-bold bg-brand-yellow text-brand-blue inline-block py-1 px-3 rounded mb-3">Studi Kasus: Rapat Meja Bundar</h2>
+                        <p class="text-lg mb-4 text-gray-700">
+                            Dalam rapat direksi suatu perusahaan, terdapat <strong>6 orang eksekutif</strong> yang akan melakukan diskusi. Mereka duduk mengelilingi meja bundar. Berapa banyak cara posisi duduk mereka?
+                        </p>
+                        <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                            <h3 class="font-bold text-brand-blue mb-2"><i class="fas fa-lightbulb text-brand-yellow"></i> Pembahasan:</h3>
+                            <p>Diketahui $n = 6$. Karena formasi melingkar, gunakan permutasi siklis.</p>
+                            <div class="text-center mt-2 text-lg">
+                                \( P_{siklis} = (6 - 1)! = 5! \)
+                                <br>
+                                \( 5! = 5 \times 4 \times 3 \times 2 \times 1 = 120 \)
+                            </div>
+                            <p class="text-center mt-2 font-bold text-brand-blue">Terdapat 120 cara posisi duduk melingkar.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 7: Latihan Soal -->
+            <div id="tab7" class="tab-content pb-10 py-4">
+                <div class="flex justify-between items-end border-b-4 border-brand-yellow pb-2 mb-6">
+                    <h1 class="text-3xl font-extrabold text-brand-blue"><i class="fas fa-pencil-alt text-brand-yellow"></i> Latihan Soal Evaluasi</h1>
+                    <div class="flex items-center gap-3">
+                        <span class="bg-gray-200 text-brand-blue px-3 py-1 rounded-full font-bold text-sm hidden md:inline-block">15 Soal</span>
+                        <span id="global-score-text" class="bg-brand-yellow text-brand-blue px-4 py-1 rounded-full font-bold text-sm border-2 border-brand-blue shadow-sm">Skor: 0 (0/15)</span>
+                    </div>
+                </div>
+                
+                <p class="mb-6 text-gray-600">Kerjakan soal-soal di bawah ini dengan seksama. Setelah semua selesai, klik tombol <strong>"Kirim & Cek Semua Jawaban"</strong> di bagian bawah untuk mengetahui perolehan skor Anda.</p>
+
+                <div class="space-y-8">
+                    <!-- BAGIAN A: PILIHAN GANDA (1-5) -->
+                    <div>
+                        <h2 class="text-2xl font-bold text-white bg-brand-blue px-4 py-2 rounded-t-lg">A. Pilihan Ganda</h2>
+                        <div class="bg-gray-50 p-6 rounded-b-lg border border-gray-200 space-y-6">
+                            
+                            <!-- Soal 1 -->
+                            <div class="latihan-item" id="item-q1">
+                                <p class="font-semibold text-lg mb-3">1. Banyaknya bilangan yang terdiri atas 3 angka berbeda yang dapat disusun dari angka-angka 1, 2, 3, 4, 5, dan 6 adalah...</p>
+                                <div class="grid grid-cols-2 gap-2 mb-3">
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q1" value="A"> A. 20</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q1" value="B"> B. 60</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q1" value="C"> C. 120</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q1" value="D"> D. 216</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q1" value="E"> E. 720</label>
+                                </div>
+                                <div id="feedback-q1" class="mt-2 hidden"></div>
+                            </div>
+
+                            <!-- Soal 2 -->
+                            <div class="latihan-item" id="item-q2">
+                                <p class="font-semibold text-lg mb-3">2. Tujuh orang pelanggan menunggu pelayanan di kasir. Berapa banyak antrean yang mungkin terjadi?</p>
+                                <div class="grid grid-cols-2 gap-2 mb-3">
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q2" value="A"> A. 720</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q2" value="B"> B. 5.040</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q2" value="C"> C. 40.320</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q2" value="D"> D. 120</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q2" value="E"> E. 343</label>
+                                </div>
+                                <div id="feedback-q2" class="mt-2 hidden"></div>
+                            </div>
+
+                            <!-- Soal 3 -->
+                            <div class="latihan-item" id="item-q3">
+                                <p class="font-semibold text-lg mb-3">3. Banyaknya susunan huruf yang dapat dibentuk dari kata "MATEMATIKA" adalah...</p>
+                                <div class="grid grid-cols-2 gap-2 mb-3">
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q3" value="A"> A. 3.628.800</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q3" value="B"> B. 1.814.400</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q3" value="C"> C. 302.400</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q3" value="D"> D. 151.200</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q3" value="E"> E. 5.040</label>
+                                </div>
+                                <div id="feedback-q3" class="mt-2 hidden"></div>
+                            </div>
+
+                            <!-- Soal 4 -->
+                            <div class="latihan-item" id="item-q4">
+                                <p class="font-semibold text-lg mb-3">4. Keluarga yang terdiri dari ayah, ibu, dan 4 anak duduk mengelilingi meja makan. Jika ayah dan ibu selalu duduk berdampingan, banyak cara posisi duduk mereka adalah...</p>
+                                <div class="grid grid-cols-2 gap-2 mb-3">
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q4" value="A"> A. 240</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q4" value="B"> B. 120</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q4" value="C"> C. 48</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q4" value="D"> D. 24</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q4" value="E"> E. 72</label>
+                                </div>
+                                <div id="feedback-q4" class="mt-2 hidden"></div>
+                            </div>
+
+                            <!-- Soal 5 -->
+                            <div class="latihan-item" id="item-q5">
+                                <p class="font-semibold text-lg mb-3">5. Jika $P(n, 2) = 72$, maka nilai $n$ adalah...</p>
+                                <div class="grid grid-cols-2 gap-2 mb-3">
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q5" value="A"> A. 7</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q5" value="B"> B. 8</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q5" value="C"> C. 9</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q5" value="D"> D. 10</label>
+                                    <label class="p-2 border rounded hover:bg-yellow-50 cursor-pointer"><input type="radio" name="q5" value="E"> E. 12</label>
+                                </div>
+                                <div id="feedback-q5" class="mt-2 hidden"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BAGIAN B: ISIAN SINGKAT (6-10) -->
+                    <div>
+                        <h2 class="text-2xl font-bold text-white bg-brand-blue px-4 py-2 rounded-t-lg">B. Isian Singkat</h2>
+                        <div class="bg-gray-50 p-6 rounded-b-lg border border-gray-200 space-y-6">
+                            
+                            <!-- Soal 6 -->
+                            <div class="latihan-item">
+                                <p class="font-semibold text-lg mb-2">6. Nilai dari $\frac{8!}{6!}$ adalah ...</p>
+                                <input type="text" id="input-q6" placeholder="Ketik jawaban angka..." class="border-2 border-gray-300 p-2 rounded w-64 mb-1 focus:outline-none focus:border-brand-blue">
+                                <div id="feedback-q6" class="mt-2 hidden"></div>
+                            </div>
+
+                            <!-- Soal 7 -->
+                            <div class="latihan-item">
+                                <p class="font-semibold text-lg mb-2">7. Banyak susunan 3 huruf dari kata "B, I, S, A" adalah ...</p>
+                                <input type="text" id="input-q7" placeholder="Ketik jawaban angka..." class="border-2 border-gray-300 p-2 rounded w-64 mb-1 focus:outline-none focus:border-brand-blue">
+                                <div id="feedback-q7" class="mt-2 hidden"></div>
+                            </div>
+
+                            <!-- Soal 8 -->
+                            <div class="latihan-item">
+                                <p class="font-semibold text-lg mb-2">8. Banyak permutasi siklis dari 8 manik-manik berbeda pada sebuah gelang adalah ...</p>
+                                <input type="text" id="input-q8" placeholder="Ketik jawaban angka..." class="border-2 border-gray-300 p-2 rounded w-64 mb-1 focus:outline-none focus:border-brand-blue">
+                                <div id="feedback-q8" class="mt-2 hidden"></div>
+                            </div>
+
+                            <!-- Soal 9 -->
+                            <div class="latihan-item">
+                                <p class="font-semibold text-lg mb-2">9. Banyak password yang dapat dibuat jika terdiri dari 4 karakter dari huruf "A, B, C" dengan boleh ada huruf berulang adalah ...</p>
+                                <input type="text" id="input-q9" placeholder="Ketik jawaban angka..." class="border-2 border-gray-300 p-2 rounded w-64 mb-1 focus:outline-none focus:border-brand-blue">
+                                <div id="feedback-q9" class="mt-2 hidden"></div>
+                            </div>
+
+                            <!-- Soal 10 -->
+                            <div class="latihan-item">
+                                <p class="font-semibold text-lg mb-2">10. Banyak cara 5 mobil parkir berdampingan dalam satu baris adalah ...</p>
+                                <input type="text" id="input-q10" placeholder="Ketik jawaban angka..." class="border-2 border-gray-300 p-2 rounded w-64 mb-1 focus:outline-none focus:border-brand-blue">
+                                <div id="feedback-q10" class="mt-2 hidden"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BAGIAN C: MENJODOHKAN (11-15) -->
+                    <div>
+                        <h2 class="text-2xl font-bold text-white bg-brand-blue px-4 py-2 rounded-t-lg">C. Menjodohkan Kasus dengan Jenis Permutasi</h2>
+                        <div class="bg-gray-50 p-6 rounded-b-lg border border-gray-200 space-y-6">
+                            
+                            <p class="mb-4 text-gray-700 border-b border-gray-300 pb-2">Pilih jenis penyelesaian yang tepat di menu dropdown untuk setiap pernyataan kasus.</p>
+                            
+                            <!-- Soal 11 -->
+                            <div class="latihan-item border-b pb-4">
+                                <p class="font-semibold text-lg mb-2">11. 4 orang duduk di meja makan melingkar.</p>
+                                <select id="input-q11" class="border p-2 w-full max-w-sm rounded outline-none border-brand-blue mb-1">
+                                    <option disabled selected value="">-- Pilih Jenis Permutasi --</option>
+                                    <option value="Permutasi Sebagian">Permutasi Sebagian</option>
+                                    <option value="Permutasi Siklis">Permutasi Siklis</option>
+                                    <option value="Permutasi Unsur Sama">Permutasi Unsur Sama</option>
+                                    <option value="Permutasi Semua Unsur (Linier)">Permutasi Semua Unsur (Linier)</option>
+                                    <option value="Permutasi Semua Unsur">Permutasi Semua Unsur</option>
+                                </select>
+                                <div id="feedback-q11" class="mt-2 hidden"></div>
+                            </div>
+
+                            <!-- Soal 12 -->
+                            <div class="latihan-item border-b pb-4">
+                                <p class="font-semibold text-lg mb-2">12. Pemilihan juara 1, 2, 3 dari 15 finalis olimpiade.</p>
+                                <select id="input-q12" class="border p-2 w-full max-w-sm rounded outline-none border-brand-blue mb-1">
+                                    <option disabled selected value="">-- Pilih Jenis Permutasi --</option>
+                                    <option value="Permutasi Sebagian">Permutasi Sebagian</option>
+                                    <option value="Permutasi Siklis">Permutasi Siklis</option>
+                                    <option value="Permutasi Unsur Sama">Permutasi Unsur Sama</option>
+                                    <option value="Permutasi Semua Unsur (Linier)">Permutasi Semua Unsur (Linier)</option>
+                                    <option value="Permutasi Semua Unsur">Permutasi Semua Unsur</option>
+                                </select>
+                                <div id="feedback-q12" class="mt-2 hidden"></div>
+                            </div>
+
+                            <!-- Soal 13 -->
+                            <div class="latihan-item border-b pb-4">
+                                <p class="font-semibold text-lg mb-2">13. Menyusun sandi dari kata "KATAK".</p>
+                                <select id="input-q13" class="border p-2 w-full max-w-sm rounded outline-none border-brand-blue mb-1">
+                                    <option disabled selected value="">-- Pilih Jenis Permutasi --</option>
+                                    <option value="Permutasi Sebagian">Permutasi Sebagian</option>
+                                    <option value="Permutasi Siklis">Permutasi Siklis</option>
+                                    <option value="Permutasi Unsur Sama">Permutasi Unsur Sama</option>
+                                    <option value="Permutasi Semua Unsur (Linier)">Permutasi Semua Unsur (Linier)</option>
+                                    <option value="Permutasi Semua Unsur">Permutasi Semua Unsur</option>
+                                </select>
+                                <div id="feedback-q13" class="mt-2 hidden"></div>
+                            </div>
+
+                            <!-- Soal 14 -->
+                            <div class="latihan-item border-b pb-4">
+                                <p class="font-semibold text-lg mb-2">14. 6 peserta rapat duduk melingkar dengan direktur harus di kursi khusus.</p>
+                                <select id="input-q14" class="border p-2 w-full max-w-sm rounded outline-none border-brand-blue mb-1">
+                                    <option disabled selected value="">-- Pilih Jenis Permutasi --</option>
+                                    <option value="Permutasi Sebagian">Permutasi Sebagian</option>
+                                    <option value="Permutasi Siklis">Permutasi Siklis</option>
+                                    <option value="Permutasi Unsur Sama">Permutasi Unsur Sama</option>
+                                    <option value="Permutasi Semua Unsur (Linier)">Permutasi Semua Unsur (Linier)</option>
+                                    <option value="Permutasi Semua Unsur">Permutasi Semua Unsur</option>
+                                </select>
+                                <div id="feedback-q14" class="mt-2 hidden"></div>
+                            </div>
+
+                            <!-- Soal 15 -->
+                            <div class="latihan-item">
+                                <p class="font-semibold text-lg mb-2">15. Menyusun buku berbeda di rak buku satu persatu.</p>
+                                <select id="input-q15" class="border p-2 w-full max-w-sm rounded outline-none border-brand-blue mb-1">
+                                    <option disabled selected value="">-- Pilih Jenis Permutasi --</option>
+                                    <option value="Permutasi Sebagian">Permutasi Sebagian</option>
+                                    <option value="Permutasi Siklis">Permutasi Siklis</option>
+                                    <option value="Permutasi Unsur Sama">Permutasi Unsur Sama</option>
+                                    <option value="Permutasi Semua Unsur (Linier)">Permutasi Semua Unsur (Linier)</option>
+                                    <option value="Permutasi Semua Unsur">Permutasi Semua Unsur</option>
+                                </select>
+                                <div id="feedback-q15" class="mt-2 hidden"></div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- TOMBOL KIRIM DI AKHIR JAWABAN -->
+                    <div class="pt-6 border-t border-gray-300">
+                        <button id="btn-submit-all" onclick="submitAllAnswers()" class="w-full bg-brand-yellow text-brand-blue py-4 rounded-xl font-extrabold text-xl hover:bg-yellow-500 transition-all duration-300 shadow-lg flex items-center justify-center gap-2">
+                            <i class="fas fa-paper-plane"></i> Kirim & Cek Semua Jawaban
+                        </button>
+                    </div>
+
+                    <!-- KONTEN HASIL EVALUASI AKHIR -->
+                    <div id="final-result-container" class="hidden bg-blue-50 border-2 border-brand-blue rounded-xl p-6 text-center space-y-3">
+                        <i class="fas fa-trophy text-brand-yellow text-5xl animate-bounce"></i>
+                        <h3 class="text-2xl font-bold text-brand-blue">Evaluasi Selesai!</h3>
+                        <p id="final-score-display" class="text-lg text-gray-700"></p>
+                        <p class="text-sm text-gray-500">Nilai Anda sudah terekam di sistem kelas.</p>
+                    </div>
+
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Script Logika Interaktif -->
+    <script>
+        // Logika Tab
+        function openTab(evt, tabName) {
+            // Sembunyikan semua tab
+            var i, tabcontent, tablinks;
+            tabcontent = document.getElementsByClassName("tab-content");
+            for (i = 0; i < tabcontent.length; i++) {
+                tabcontent[i].classList.remove("active");
+            }
+            
+            // Hapus kelas aktif dari semua tombol
+            tablinks = document.getElementsByClassName("tab-btn");
+            for (i = 0; i < tablinks.length; i++) {
+                tablinks[i].classList.remove("bg-white");
+                tablinks[i].classList.remove("active-tab");
+            }
+            
+            // Tampilkan tab yang dipilih
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("bg-white");
+            evt.currentTarget.classList.add("active-tab");
+        }
+
+        // Logika Modal Profil
+        function toggleProfile() {
+            var modal = document.getElementById("profile-modal");
+            if (modal.classList.contains("hidden")) {
+                modal.classList.remove("hidden");
+            } else {
+                modal.classList.add("hidden");
+            }
+        }
+
+        // Menutup profil jika klik di luar
+        window.onclick = function(event) {
+            var modal = document.getElementById("profile-modal");
+            if (!event.target.closest('.relative') && !modal.classList.contains("hidden")) {
+                modal.classList.add("hidden");
+            }
+        }
+
+        // --- SISTEM SPLASH SCREEN ---
+        function startApp() {
+            const name = document.getElementById('student-name').value.trim();
+            const kelas = document.getElementById('student-class').value.trim();
+            const errorMsg = document.getElementById('login-error');
+            
+            // Validasi: Pastikan input tidak kosong
+            if (!name || !kelas) {
+                errorMsg.classList.remove('hidden');
+                return;
+            }
+            
+            errorMsg.classList.add('hidden');
+            
+            // Menampilkan nama dan kelas siswa di header
+            document.getElementById('display-name').textContent = name;
+            document.getElementById('display-class').textContent = kelas;
+            document.getElementById('student-info-display').classList.remove('hidden');
+            document.getElementById('student-info-display').classList.add('flex');
+
+            const splash = document.getElementById('splash-screen');
+            splash.style.opacity = '0';
+            setTimeout(() => {
+                splash.style.display = 'none';
+            }, 500); // Menunggu animasi transisi selesai (500ms)
+        }
+
+        // --- SISTEM PENILAIAN LATIHAN SOAL (DI AKHIR) ---
+        const correctAnswers = {
+            q1: 'C', q2: 'B', q3: 'D', q4: 'C', q5: 'C',
+            q6: '56', q7: '24', q8: '5040', q9: '81', q10: '120',
+            q11: 'Permutasi Siklis', q12: 'Permutasi Sebagian', q13: 'Permutasi Unsur Sama', q14: 'Permutasi Semua Unsur (Linier)', q15: 'Permutasi Semua Unsur'
+        };
+
+        let userScore = 0;
+
+        function submitAllAnswers() {
+            // Mencegah klik ganda jika sudah pernah dikirim
+            const submitBtn = document.getElementById('btn-submit-all');
+            if (submitBtn.classList.contains('submitted')) return;
+
+            let unansweredCount = 0;
+
+            // Memeriksa adakah soal yang belum terjawab
+            for (let i = 1; i <= 15; i++) {
+                let answered = false;
+                if (i <= 5) {
+                    if (document.querySelector(`input[name="q${i}"]:checked`)) answered = true;
+                } else if (i <= 10) {
+                    if (document.getElementById(`input-q${i}`).value.trim() !== '') answered = true;
+                } else {
+                    if (document.getElementById(`input-q${i}`).value !== '') answered = true;
+                }
+                
+                if (!answered) unansweredCount++;
+            }
+
+            if (unansweredCount > 0) {
+                // Tampilkan Modal Peringatan khusus jika ada soal terlewat
+                document.getElementById('warning-modal-text').innerHTML = `Masih ada <strong>${unansweredCount} soal</strong> yang belum Anda jawab. Apakah Anda ingin tetap mengirimkan jawaban?`;
+                document.getElementById('warning-modal').classList.remove('hidden');
+            } else {
+                confirmSubmission();
+            }
+        }
+
+        function closeWarningModal() {
+            document.getElementById('warning-modal').classList.add('hidden');
+        }
+
+        function confirmSubmission() {
+            closeWarningModal();
+            processAnswers();
+        }
+
+        function processAnswers() {
+            userScore = 0;
+            const totalQuestions = 15;
+
+            for (let i = 1; i <= totalQuestions; i++) {
+                let isCorrect = false;
+                let userAnswer = '';
+
+                // 1. Dapatkan jawaban user & Nonaktifkan Elemen Input
+                if (i <= 5) {
+                    const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                    if (selected) userAnswer = selected.value;
+                    document.querySelectorAll(`input[name="q${i}"]`).forEach(el => el.disabled = true);
+                } else if (i <= 10) {
+                    const el = document.getElementById(`input-q${i}`);
+                    userAnswer = el.value.trim().replace(/\./g, ''); // bersihkan titik
+                    el.disabled = true;
+                } else {
+                    const el = document.getElementById(`input-q${i}`);
+                    userAnswer = el.value;
+                    el.disabled = true;
+                }
+
+                // 2. Evaluasi Jawaban
+                const correctAns = correctAnswers[`q${i}`].replace(/\./g, '');
+                if (i >= 6) {
+                    isCorrect = (userAnswer.toLowerCase() === correctAns.toLowerCase());
+                } else {
+                    isCorrect = (userAnswer === correctAns);
+                }
+
+                if (isCorrect) userScore++;
+
+                // 3. Tampilkan Banner Status Sederhana TANPA Membocorkan Kunci Jawaban
+                const feedbackEl = document.getElementById(`feedback-q${i}`);
+                feedbackEl.classList.remove('hidden');
+                
+                if (isCorrect) {
+                    feedbackEl.innerHTML = `<div class="p-2 bg-green-500 text-white rounded font-bold text-sm flex items-center gap-2"><i class="fas fa-check-circle"></i> Benar! (+1 Poin)</div>`;
+                } else {
+                    feedbackEl.innerHTML = `<div class="p-2 bg-red-500 text-white rounded font-bold text-sm flex items-center gap-2"><i class="fas fa-times-circle"></i> Salah!</div>`;
+                }
+            }
+
+            // 4. Kalkulasi Skor Akhir
+            const percentage = Math.round((userScore / totalQuestions) * 100);
+
+            // Update Header Score
+            const scoreEl = document.getElementById('global-score-text');
+            scoreEl.innerHTML = `Skor: ${percentage} (${userScore}/${totalQuestions} Benar)`;
+
+            // Sembunyikan/Kunci Tombol Submit Utama
+            const submitBtn = document.getElementById('btn-submit-all');
+            submitBtn.classList.add('submitted', 'opacity-50', 'cursor-not-allowed');
+            submitBtn.innerHTML = `<i class="fas fa-lock mr-2"></i> Jawaban Sudah Dikirim`;
+
+            // Tampilkan Kotak Ringkasan Hasil di Akhir Halaman
+            const resultContainer = document.getElementById('final-result-container');
+            resultContainer.classList.remove('hidden');
+            document.getElementById('final-score-display').innerHTML = `Selamat! Anda berhasil menyelesaikan latihan soal dengan skor <strong>${percentage}</strong> (${userScore} dari 15 soal benar).`;
+
+            // Scroll ke bawah agar hasil terlihat langsung
+            resultContainer.scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
